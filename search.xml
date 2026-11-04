@@ -247,7 +247,7 @@ immortalwrt sysupgrade固件
 
 
 
-刷入原厂分区过渡包路由器的lan口与电脑相连，浏览器打开‘192.168.1.1’，按照路由器底部的用户名密码登陆后进入‘高级设置’中的‘升级固件’，选择上传“237 大佬的原厂分区过渡固件&#x2F;底包 immortalwrt_mediatek_mt7981_mt7981_spim_nand_rfb_squashfs_sysupgrade.bin，取消勾选保留配置，点击升级。此包开机后直接自动刷写 U-Boot。无须手动刷入。
+刷入原厂分区过渡包路由器的lan口与电脑相连，浏览器打开192.168.1.1，按照路由器底部的用户名密码登陆后进入高级设置中的升级固件，选择上传237 大佬的原厂分区过渡固件&#x2F;底包 immortalwrt_mediatek_mt7981_mt7981_spim_nand_rfb_squashfs_sysupgrade.bin，取消勾选保留配置，点击升级。此包开机后直接自动刷写 U-Boot。无须手动刷入。
 刷入原厂分区factory固件完成上一步后静待几分钟，随后按住路由器背后的reset，拔掉并再次插入电源，知道指示灯变成蓝色松开手。由于没有dhcp，在连接的网卡中进行如下设置。
 
 
@@ -269,11 +269,16 @@ DNS 服务器
 192.168.1.1
 
 
-设置完成后用浏览器打开192.168.1.1，点击 upload 上传immortalwrt-23.05.1-mediatek-filogic-jcg_q30-ubootmod-squashfs-factory.bin，上传完点击update，更新完成后会自动重启路由器，此时可以取消静态ip的设置
-刷入大分区uboot路由器启动完成后，浏览器打开192.168.1.1，直接登陆，默认无密码，可以先设置一个密码。新建ssh连接，地址为192.168.1.1,用户名为root,密码是刚刚设置的路由器密码。把uboot上传至/tmp目录，随后执行如下命令
+设置完成后用浏览器打开192.168.1.1，点击 upload 上传immortalwrt-23.05.1-mediatek-filogic-jcg_q30-ubootmod-squashfs-factory.bin，上传完点击update，更新完成后会自动重启路由器，此时可以取消静态ip的设置。
+刷入大分区uboot路由器启动完成后，浏览器打开192.168.1.1，直接登陆，默认无密码，可以先设置一个密码。新建ssh连接，地址为192.168.1.1,用户名为root,密码是刚刚设置的路由器密码。把uboot上传至/tmp目录，随后执行如下命令。
 mtd write /tmp/mt7981-jcg_q30-fip-expand.bin FIP
 没有报错则刷完了。
 刷入immortalwrt sysupgrade固件再次重置路由器，进入192.168.1.1，这回选择immortalwrt sysupgrade固件，update刷入，等待片刻会自动重启。此时192.168.1.1则变成immortalwrt的后台。
+immortalwrt的更新immortalwrt进入到25版本后总是出现更新失败的情况，这种时候，可以进入uboot，刷入immortalwrt-xxxxxx-initramfs-recovery.itb，随后从这个临时系统中升级。
+建议备份一下配置
+
+
+进入uboot的方式是，按住reset断电，不松手，重新插电，知道提示灯由闪红变成闪蓝松手
 ]]></content>
       <tags>
         <tag>openwrt</tag>
@@ -491,54 +496,6 @@ More info: Deployment
 ]]></content>
   </entry>
   <entry>
-    <title>navicat premium 16 破解安装</title>
-    <url>/2026/06/02/navicat-premium-16-%E7%A0%B4%E8%A7%A3%E5%AE%89%E8%A3%85/</url>
-    <content><![CDATA[因为新版本的navacat整合了一堆AI功能，搞得软件占用特别大，所以只好去使用老版本的软件，恰好又看见16.0可以使用注册机注册。
-软件安装因为注册机暂时最多支持navicat premium 16版本，所以当前最新版是没法使用用注册机的，我们得去下载老版本。
-
-官网
-
-navicat160表示16.0版本，依次类推163表示16.3版本。但是到了17.0这个大版本后命名规则变成17_了。
-
-
-经过我的实践16.3版本是没法注册机破解的，很可惜了
-
-
-为了防止官方哪天不给下载了，我还留了备份
-
-备份
-
-注册机下载依旧有备份
-
-navicat crack
-
-使用流程安装完navicat之后先不要打开。以管理员身份运行NavicatCracker.exe。
-选择安装路径
-
-确认安装补丁
-
-这时候我们在打开navicat，断开网络，让他给我们手动激活的机会
-如果不想整台电脑断网，也不想安装什么软件的话，最快速的针对性的断网方法是使用windwos防火墙
-打开高级安全Windows Defender防火墙-&gt;出站规则-&gt;新建规则，规则类型选择程序，选择程序路径，剩下的默认，最后阻止连接
-
-
-
-转到navicat crack点击Generate生成Keygen，点击Copy，粘贴到navicat注册页面中！点击激活，弹出不出意料地弹窗,选择手动激活
-
-复制请求码，粘贴到navicat crack中，生成激活码，最后再把激活码填回去
-
-最后，直接激活！！！
-激活完成后可以删除防火墙规则啦，可以用过帮助-&gt;检查更新查看是否可以联网，但是我激活完之后防火墙规则莫名不见了，而且数据库也连不上。这种情况重启电脑就好了
-
-
-鸣谢：Navicat Premium 16 永久破解激活
-]]></content>
-      <tags>
-        <tag>windows</tag>
-        <tag>破解</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>openWRT使用wireguard实现异地组网</title>
     <url>/2026/01/10/openWRT%E4%BD%BF%E7%94%A8wireguard%E5%AE%9E%E7%8E%B0%E5%BC%82%E5%9C%B0%E7%BB%84%E7%BD%91/</url>
     <content><![CDATA[老早就像折腾这个了，终于有个机会了。
@@ -605,6 +562,54 @@ iOS使用loon客户端新建一个本地节点，填入我们的服务端wiregua
         <tag>openwrt</tag>
         <tag>loon</tag>
         <tag>代理</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>navicat premium 16 破解安装</title>
+    <url>/2026/06/02/navicat-premium-16-%E7%A0%B4%E8%A7%A3%E5%AE%89%E8%A3%85/</url>
+    <content><![CDATA[因为新版本的navacat整合了一堆AI功能，搞得软件占用特别大，所以只好去使用老版本的软件，恰好又看见16.0可以使用注册机注册。
+软件安装因为注册机暂时最多支持navicat premium 16版本，所以当前最新版是没法使用用注册机的，我们得去下载老版本。
+
+官网
+
+navicat160表示16.0版本，依次类推163表示16.3版本。但是到了17.0这个大版本后命名规则变成17_了。
+
+
+经过我的实践16.3版本是没法注册机破解的，很可惜了
+
+
+为了防止官方哪天不给下载了，我还留了备份
+
+备份
+
+注册机下载依旧有备份
+
+navicat crack
+
+使用流程安装完navicat之后先不要打开。以管理员身份运行NavicatCracker.exe。
+选择安装路径
+
+确认安装补丁
+
+这时候我们在打开navicat，断开网络，让他给我们手动激活的机会
+如果不想整台电脑断网，也不想安装什么软件的话，最快速的针对性的断网方法是使用windwos防火墙
+打开高级安全Windows Defender防火墙-&gt;出站规则-&gt;新建规则，规则类型选择程序，选择程序路径，剩下的默认，最后阻止连接
+
+
+
+转到navicat crack点击Generate生成Keygen，点击Copy，粘贴到navicat注册页面中！点击激活，弹出不出意料地弹窗,选择手动激活
+
+复制请求码，粘贴到navicat crack中，生成激活码，最后再把激活码填回去
+
+最后，直接激活！！！
+激活完成后可以删除防火墙规则啦，可以用过帮助-&gt;检查更新查看是否可以联网，但是我激活完之后防火墙规则莫名不见了，而且数据库也连不上。这种情况重启电脑就好了
+
+
+鸣谢：Navicat Premium 16 永久破解激活
+]]></content>
+      <tags>
+        <tag>windows</tag>
+        <tag>破解</tag>
       </tags>
   </entry>
   <entry>
