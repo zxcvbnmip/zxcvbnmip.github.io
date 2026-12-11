@@ -1540,5 +1540,9 @@ find . -name &#x27;*.log&#x27; -print0 | string split0 | xargs -0 rm
 string sub 与 string replace 功能相同，string sub 是旧名称，新脚本建议用 string replace。
 
 ]]></content>
+      <tags>
+        <tag>linux</tag>
+        <tag>shell</tag>
+      </tags>
   </entry>
 </search>
