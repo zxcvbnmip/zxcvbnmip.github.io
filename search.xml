@@ -454,6 +454,221 @@ magisk moudle
       </tags>
   </entry>
   <entry>
+    <title>fish的种种问题及解决方法</title>
+    <url>/2026/09/15/fish%E7%9A%84%E7%A7%8D%E7%A7%8D%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95/</url>
+    <content><![CDATA[7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; -o*fish: 未找到通配符 &#x27;-o*&#x27; 的匹配项。参见 `help language#wildcards-globbing`。7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; -o*                                                                ^~^
+通常遇到这种问题都是因为通配符问题，fish遇到*首先会尝试展开文件，但是显然这不是我们的目的，所以其实用双引号包裹这个argument就行了
+7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; &quot;-o*&quot;
+
+顺便一体，7z设置-o*可以让解压时解压到压缩包名为文件夹名（不包括后缀）的文件夹中
+
+
+fish可以通过..和../..快速达到cd .. cd ../..
+# 移动所有子目录（无论多深）里的 jpg 图片到当前目录mv **.jpg ./# 递归查找所有 .log 文件并删除rm **.log# 查找 src 目录下所有的 .py 文件ls src/**/*.py# 快速创建项目目录结构mkdir -p project/&#123;src,dist,tests&#125;# 批量移动多种格式的图片mv *.&#123;jpg,png,webp&#125; ./images/# 快速备份文件（生成 config.toml.bak）cp config.toml&#123;,.bak&#125;# 匹配 file1.txt、file2.txt（不匹配 file10.txt）rm file?.txt# 匹配 2026-01.log 至 2026-12.logls 2026-??.logset ext png jpg webp# 自动扩展为匹配 *.png *.jpg *.webpls *.$ext
+
+fish更新到某个版本后，会出现”prompt箭头反向”的问题，这是因为tide对fish模式的误判，解决这个问题可以通过写入如下函数
+function fish_user_key_bindings    fish_hybrid_key_bindings    set -g fish_bind_mode insertend; funcsave fish_user_key_bindings
+
+string split按指定分隔符分割字符串。如果不给 STRING，则从 stdin 读取。
+string split &#x27;,&#x27; &#x27;a,b,c&#x27;# a# b# cstring split &#x27;&#x27; &#x27;abc&#x27;# a# b# c
+
+常用选项：
+
+-m MAX &#x2F; --max MAX：最多分割成 MAX 段
+-r &#x2F; --right：从右侧开始分割
+-n &#x2F; --no-empty：不输出空字符串
+-q &#x2F; --quiet：不输出，只返回状态码
+
+string split0按 NUL 字符（\0）分割，常用于配合 find -print0。
+find . -name &#x27;*.log&#x27; -print0 | string split0
+
+string join用指定连接符把多个字符串连接成一个。
+string join &#x27;,&#x27; a b c# a,b,cstring join &#x27;:&#x27; /usr/bin /usr/local/bin# /usr/bin:/usr/local/bin
+
+常用选项：
+
+-n &#x2F; --no-empty：跳过空字符串
+-q &#x2F; --quiet：不输出，只返回状态码
+
+string join0用 NUL 字符连接多个字符串。
+string join0 a b c | string split0# a# b# c
+
+string collect把多行输入收集成一个参数，通常用于命令替换中保留换行。
+set lines (printf &#x27;a\nb\n&#x27; | string collect)# $lines 是 &quot;a\nb&quot; 一个元素
+
+常用选项：
+
+-N &#x2F; --no-trim-newlines：保留末尾换行
+-q &#x2F; --quiet：不输出，只返回状态码
+
+string replace &#x2F; string sub替换字符串中的子串。string sub 是 string replace 的旧名称&#x2F;别名。
+string replace &#x27;foo&#x27; &#x27;bar&#x27; &#x27;foo foo&#x27;# bar foostring replace -a &#x27;foo&#x27; &#x27;bar&#x27; &#x27;foo foo&#x27;# bar barstring replace -r &#x27;(\d+)&#x27; &#x27;[$1]&#x27; &#x27;a1 b22&#x27;# a[1] b[22]
+
+常用选项：
+
+-a &#x2F; --all：替换所有匹配
+-i &#x2F; --ignore-case：忽略大小写
+-r &#x2F; --regex：使用正则表达式
+-q &#x2F; --quiet：不输出，只返回状态码
+
+string match匹配字符串，返回匹配到的部分。
+string match &#x27;foo*&#x27; &#x27;foobar&#x27;# foobarstring match -r &#x27;\d+&#x27; &#x27;a1 b22&#x27;# 1# 22string match -r -a &#x27;\d+&#x27; &#x27;a1 b22&#x27;# 1# 22
+
+常用选项：
+
+-a &#x2F; --all：输出所有匹配
+-i &#x2F; --ignore-case：忽略大小写
+-n &#x2F; --index：输出匹配的索引位置
+-r &#x2F; --regex：使用正则表达式
+-q &#x2F; --quiet：不输出，只返回状态码
+
+string upper &#x2F; string lower
+string upper &#x27;hello&#x27;# HELLOstring lower &#x27;HELLO&#x27;# hello
+
+string trim去除首尾指定字符，默认去除空白。
+string trim &#x27;  hello  &#x27;# hellostring trim -l &#x27;  hello  &#x27;# hello  string trim -r &#x27;  hello  &#x27;#   hellostring trim -c &#x27;x&#x27; &#x27;xxhelloxx&#x27;# hello
+
+常用选项：
+
+-l &#x2F; --left：只去除左侧
+-r &#x2F; --right：只去除右侧
+-c CHARS &#x2F; --chars CHARS：指定要去除的字符集合
+
+string length返回字符串长度（字符数，不是字节数）。
+string length &#x27;hello&#x27;# 5
+
+string pad把字符串填充到指定宽度。
+string pad -w 5 &#x27;hi&#x27;#    histring pad -r -w 5 &#x27;hi&#x27;# hi   
+
+常用选项：
+
+-w WIDTH &#x2F; --width WIDTH：目标宽度
+-r &#x2F; --right：在右侧填充（默认左侧）
+-c CHAR &#x2F; --char CHAR：填充字符，默认空格
+
+string repeat重复字符串。
+string repeat -n 3 &#x27;ab&#x27;# ababab
+
+string shorten把字符串缩短到指定宽度，超出部分用省略号表示。
+string shorten -w 5 &#x27;hello world&#x27;
+
+常用选项：
+
+-w WIDTH &#x2F; --width WIDTH：目标宽度
+-c CHAR &#x2F; --char CHAR：省略号字符，默认 …
+
+string escape转义特殊字符，便于安全输出或再次解析。
+string escape &#x27;hello world&#x27;# hello\ worldstring escape -n &#x27;hello world&#x27;# hello\ world（无末尾换行）
+
+string unescape反转义。
+string unescape &#x27;hello\ world&#x27;# hello world
+
+echo输出文本。
+echo -n &#x27;hello&#x27;      # 不换行echo -e &#x27;a\nb&#x27;       # 解释转义echo -E &#x27;a\nb&#x27;       # 不解释转义（默认）
+
+printf格式化输出，支持 %s、%d、%f 等。
+printf &#x27;%s\n&#x27; a b cprintf &#x27;%d\n&#x27; 42printf &#x27;%-10s|%10s\n&#x27; left right
+
+read从 stdin 读取内容到变量。
+read -l line                 # 读一行read -a parts                # 按空白分割到数组read -d &#x27;,&#x27; key value        # 用逗号分隔read -z key value            # 用 NUL 分隔
+
+count统计参数个数。
+count a b c# 3count (string split &#x27;,&#x27; &#x27;a,b,c&#x27;)# 3
+
+contains检查列表是否包含某个元素，返回状态码。
+contains &#x27;b&#x27; a b cecho $status# 0
+
+argparse解析命令行选项，适合写脚本。
+argparse &#x27;h/help&#x27; &#x27;n/name=&#x27; -- $argv
+
+变量展开修饰符
+
+
+
+修饰符
+作用
+示例
+
+
+
+:r
+去掉扩展名
+$f:r
+
+
+:e
+只保留扩展名
+$f:e
+
+
+:t
+取文件名（basename）
+$f:t
+
+
+:h
+取目录（dirname）
+$f:h
+
+
+:p
+绝对路径
+$f:p
+
+
+:u
+转大写
+$f:u
+
+
+:l
+转小写
+$f:l
+
+
+:s/old/new/
+替换第一个匹配
+$f:s/foo/bar/
+
+
+:q
+转义为可安全求值的形式
+$f:q
+
+
+set f /path/to/file.tar.gzecho $f:r   # /path/to/file.tarecho $f:e   # gzecho $f:t   # file.tar.gzecho $f:h   # /path/toecho $f:p   # 绝对路径echo $f:u   # 大写echo $f:l   # 小写echo $f:s/file/other/
+
+统计当前目录下 .log 文件数量
+count **/*.log
+
+批量重命名，去掉扩展名
+for f in **/*.log    set new (string replace -r &#x27;\.log$&#x27; &#x27;&#x27; -- $f)    mv &quot;$f&quot; &quot;$new&quot;end
+
+去重并排序
+printf &#x27;%s\n&#x27; b a c a | sort | uniq
+
+保留多行输出为一个参数
+set content (cat file.txt | string collect)
+
+按 NUL 安全处理文件名
+find . -name &#x27;*.log&#x27; -print0 | string split0 | xargs -0 rm
+
+注意事项
+
+大多数 string 子命令如果不给 STRING 参数，会从标准输入读取。
+-q 安静模式只返回状态码，不输出内容，适合脚本判断。
+-r 使用 PCRE 风格正则，替换时可用 $1、$2 引用捕获组。
+* 和 ** 默认不匹配以 . 开头的文件&#x2F;目录。
+如果文件极多，通配符展开可能超过 ARG_MAX，此时用 find ... -print0 | xargs -0 更安全。
+string sub 与 string replace 功能相同，string sub 是旧名称，新脚本建议用 string replace。
+
+]]></content>
+      <tags>
+        <tag>linux</tag>
+        <tag>shell</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>git清理体积过大的二进制文件</title>
     <url>/2025/11/11/git%E6%B8%85%E7%90%86%E4%BD%93%E7%A7%AF%E8%BF%87%E5%A4%A7%E7%9A%84%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6/</url>
     <content><![CDATA[前言git仓库中常常不小心混入体积过大的二进制文件，这使得仓库体积过大，严重影响拉取效率，所以清理这些文件势在必行。
@@ -494,6 +709,54 @@ Deploy to remote sites$ hexo deploy
 
 More info: Deployment
 ]]></content>
+  </entry>
+  <entry>
+    <title>navicat premium 16 破解安装</title>
+    <url>/2026/06/02/navicat-premium-16-%E7%A0%B4%E8%A7%A3%E5%AE%89%E8%A3%85/</url>
+    <content><![CDATA[因为新版本的navacat整合了一堆AI功能，搞得软件占用特别大，所以只好去使用老版本的软件，恰好又看见16.0可以使用注册机注册。
+软件安装因为注册机暂时最多支持navicat premium 16版本，所以当前最新版是没法使用用注册机的，我们得去下载老版本。
+
+官网
+
+navicat160表示16.0版本，依次类推163表示16.3版本。但是到了17.0这个大版本后命名规则变成17_了。
+
+
+经过我的实践16.3版本是没法注册机破解的，很可惜了
+
+
+为了防止官方哪天不给下载了，我还留了备份
+
+备份
+
+注册机下载依旧有备份
+
+navicat crack
+
+使用流程安装完navicat之后先不要打开。以管理员身份运行NavicatCracker.exe。
+选择安装路径
+
+确认安装补丁
+
+这时候我们在打开navicat，断开网络，让他给我们手动激活的机会
+如果不想整台电脑断网，也不想安装什么软件的话，最快速的针对性的断网方法是使用windwos防火墙
+打开高级安全Windows Defender防火墙-&gt;出站规则-&gt;新建规则，规则类型选择程序，选择程序路径，剩下的默认，最后阻止连接
+
+
+
+转到navicat crack点击Generate生成Keygen，点击Copy，粘贴到navicat注册页面中！点击激活，弹出不出意料地弹窗,选择手动激活
+
+复制请求码，粘贴到navicat crack中，生成激活码，最后再把激活码填回去
+
+最后，直接激活！！！
+激活完成后可以删除防火墙规则啦，可以用过帮助-&gt;检查更新查看是否可以联网，但是我激活完之后防火墙规则莫名不见了，而且数据库也连不上。这种情况重启电脑就好了
+
+
+鸣谢：Navicat Premium 16 永久破解激活
+]]></content>
+      <tags>
+        <tag>windows</tag>
+        <tag>破解</tag>
+      </tags>
   </entry>
   <entry>
     <title>openWRT使用wireguard实现异地组网</title>
@@ -562,54 +825,6 @@ iOS使用loon客户端新建一个本地节点，填入我们的服务端wiregua
         <tag>openwrt</tag>
         <tag>loon</tag>
         <tag>代理</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>navicat premium 16 破解安装</title>
-    <url>/2026/06/02/navicat-premium-16-%E7%A0%B4%E8%A7%A3%E5%AE%89%E8%A3%85/</url>
-    <content><![CDATA[因为新版本的navacat整合了一堆AI功能，搞得软件占用特别大，所以只好去使用老版本的软件，恰好又看见16.0可以使用注册机注册。
-软件安装因为注册机暂时最多支持navicat premium 16版本，所以当前最新版是没法使用用注册机的，我们得去下载老版本。
-
-官网
-
-navicat160表示16.0版本，依次类推163表示16.3版本。但是到了17.0这个大版本后命名规则变成17_了。
-
-
-经过我的实践16.3版本是没法注册机破解的，很可惜了
-
-
-为了防止官方哪天不给下载了，我还留了备份
-
-备份
-
-注册机下载依旧有备份
-
-navicat crack
-
-使用流程安装完navicat之后先不要打开。以管理员身份运行NavicatCracker.exe。
-选择安装路径
-
-确认安装补丁
-
-这时候我们在打开navicat，断开网络，让他给我们手动激活的机会
-如果不想整台电脑断网，也不想安装什么软件的话，最快速的针对性的断网方法是使用windwos防火墙
-打开高级安全Windows Defender防火墙-&gt;出站规则-&gt;新建规则，规则类型选择程序，选择程序路径，剩下的默认，最后阻止连接
-
-
-
-转到navicat crack点击Generate生成Keygen，点击Copy，粘贴到navicat注册页面中！点击激活，弹出不出意料地弹窗,选择手动激活
-
-复制请求码，粘贴到navicat crack中，生成激活码，最后再把激活码填回去
-
-最后，直接激活！！！
-激活完成后可以删除防火墙规则啦，可以用过帮助-&gt;检查更新查看是否可以联网，但是我激活完之后防火墙规则莫名不见了，而且数据库也连不上。这种情况重启电脑就好了
-
-
-鸣谢：Navicat Premium 16 永久破解激活
-]]></content>
-      <tags>
-        <tag>windows</tag>
-        <tag>破解</tag>
       </tags>
   </entry>
   <entry>
@@ -1328,221 +1543,6 @@ pyproject.toml[[tool.uv.index]]name = &quot;pytorch-cu129&quot;url = &quot;https
 全局uv.tomlindex = [&#123; url = &quot;https://download.pytorch.org/whl/cu129&quot; &#125;]]]></content>
       <tags>
         <tag>linux</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>fish的种种问题及解决方法</title>
-    <url>/2026/09/15/fish%E7%9A%84%E7%A7%8D%E7%A7%8D%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95/</url>
-    <content><![CDATA[7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; -o*fish: 未找到通配符 &#x27;-o*&#x27; 的匹配项。参见 `help language#wildcards-globbing`。7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; -o*                                                                ^~^
-通常遇到这种问题都是因为通配符问题，fish遇到*首先会尝试展开文件，但是显然这不是我们的目的，所以其实用双引号包裹这个argument就行了
-7z x &#x27;(C108) [ROUTE1 (平つくね)] 盗まれた人妻 (オリジナル) [DL版].zip&#x27; &quot;-o*&quot;
-
-顺便一体，7z设置-o*可以让解压时解压到压缩包名为文件夹名（不包括后缀）的文件夹中
-
-
-fish可以通过..和../..快速达到cd .. cd ../..
-# 移动所有子目录（无论多深）里的 jpg 图片到当前目录mv **.jpg ./# 递归查找所有 .log 文件并删除rm **.log# 查找 src 目录下所有的 .py 文件ls src/**/*.py# 快速创建项目目录结构mkdir -p project/&#123;src,dist,tests&#125;# 批量移动多种格式的图片mv *.&#123;jpg,png,webp&#125; ./images/# 快速备份文件（生成 config.toml.bak）cp config.toml&#123;,.bak&#125;# 匹配 file1.txt、file2.txt（不匹配 file10.txt）rm file?.txt# 匹配 2026-01.log 至 2026-12.logls 2026-??.logset ext png jpg webp# 自动扩展为匹配 *.png *.jpg *.webpls *.$ext
-
-fish更新到某个版本后，会出现”prompt箭头反向”的问题，这是因为tide对fish模式的误判，解决这个问题可以通过写入如下函数
-function fish_user_key_bindings    fish_hybrid_key_bindings    set -g fish_bind_mode insertend; funcsave fish_user_key_bindings
-
-string split按指定分隔符分割字符串。如果不给 STRING，则从 stdin 读取。
-string split &#x27;,&#x27; &#x27;a,b,c&#x27;# a# b# cstring split &#x27;&#x27; &#x27;abc&#x27;# a# b# c
-
-常用选项：
-
--m MAX &#x2F; --max MAX：最多分割成 MAX 段
--r &#x2F; --right：从右侧开始分割
--n &#x2F; --no-empty：不输出空字符串
--q &#x2F; --quiet：不输出，只返回状态码
-
-string split0按 NUL 字符（\0）分割，常用于配合 find -print0。
-find . -name &#x27;*.log&#x27; -print0 | string split0
-
-string join用指定连接符把多个字符串连接成一个。
-string join &#x27;,&#x27; a b c# a,b,cstring join &#x27;:&#x27; /usr/bin /usr/local/bin# /usr/bin:/usr/local/bin
-
-常用选项：
-
--n &#x2F; --no-empty：跳过空字符串
--q &#x2F; --quiet：不输出，只返回状态码
-
-string join0用 NUL 字符连接多个字符串。
-string join0 a b c | string split0# a# b# c
-
-string collect把多行输入收集成一个参数，通常用于命令替换中保留换行。
-set lines (printf &#x27;a\nb\n&#x27; | string collect)# $lines 是 &quot;a\nb&quot; 一个元素
-
-常用选项：
-
--N &#x2F; --no-trim-newlines：保留末尾换行
--q &#x2F; --quiet：不输出，只返回状态码
-
-string replace &#x2F; string sub替换字符串中的子串。string sub 是 string replace 的旧名称&#x2F;别名。
-string replace &#x27;foo&#x27; &#x27;bar&#x27; &#x27;foo foo&#x27;# bar foostring replace -a &#x27;foo&#x27; &#x27;bar&#x27; &#x27;foo foo&#x27;# bar barstring replace -r &#x27;(\d+)&#x27; &#x27;[$1]&#x27; &#x27;a1 b22&#x27;# a[1] b[22]
-
-常用选项：
-
--a &#x2F; --all：替换所有匹配
--i &#x2F; --ignore-case：忽略大小写
--r &#x2F; --regex：使用正则表达式
--q &#x2F; --quiet：不输出，只返回状态码
-
-string match匹配字符串，返回匹配到的部分。
-string match &#x27;foo*&#x27; &#x27;foobar&#x27;# foobarstring match -r &#x27;\d+&#x27; &#x27;a1 b22&#x27;# 1# 22string match -r -a &#x27;\d+&#x27; &#x27;a1 b22&#x27;# 1# 22
-
-常用选项：
-
--a &#x2F; --all：输出所有匹配
--i &#x2F; --ignore-case：忽略大小写
--n &#x2F; --index：输出匹配的索引位置
--r &#x2F; --regex：使用正则表达式
--q &#x2F; --quiet：不输出，只返回状态码
-
-string upper &#x2F; string lower
-string upper &#x27;hello&#x27;# HELLOstring lower &#x27;HELLO&#x27;# hello
-
-string trim去除首尾指定字符，默认去除空白。
-string trim &#x27;  hello  &#x27;# hellostring trim -l &#x27;  hello  &#x27;# hello  string trim -r &#x27;  hello  &#x27;#   hellostring trim -c &#x27;x&#x27; &#x27;xxhelloxx&#x27;# hello
-
-常用选项：
-
--l &#x2F; --left：只去除左侧
--r &#x2F; --right：只去除右侧
--c CHARS &#x2F; --chars CHARS：指定要去除的字符集合
-
-string length返回字符串长度（字符数，不是字节数）。
-string length &#x27;hello&#x27;# 5
-
-string pad把字符串填充到指定宽度。
-string pad -w 5 &#x27;hi&#x27;#    histring pad -r -w 5 &#x27;hi&#x27;# hi   
-
-常用选项：
-
--w WIDTH &#x2F; --width WIDTH：目标宽度
--r &#x2F; --right：在右侧填充（默认左侧）
--c CHAR &#x2F; --char CHAR：填充字符，默认空格
-
-string repeat重复字符串。
-string repeat -n 3 &#x27;ab&#x27;# ababab
-
-string shorten把字符串缩短到指定宽度，超出部分用省略号表示。
-string shorten -w 5 &#x27;hello world&#x27;
-
-常用选项：
-
--w WIDTH &#x2F; --width WIDTH：目标宽度
--c CHAR &#x2F; --char CHAR：省略号字符，默认 …
-
-string escape转义特殊字符，便于安全输出或再次解析。
-string escape &#x27;hello world&#x27;# hello\ worldstring escape -n &#x27;hello world&#x27;# hello\ world（无末尾换行）
-
-string unescape反转义。
-string unescape &#x27;hello\ world&#x27;# hello world
-
-echo输出文本。
-echo -n &#x27;hello&#x27;      # 不换行echo -e &#x27;a\nb&#x27;       # 解释转义echo -E &#x27;a\nb&#x27;       # 不解释转义（默认）
-
-printf格式化输出，支持 %s、%d、%f 等。
-printf &#x27;%s\n&#x27; a b cprintf &#x27;%d\n&#x27; 42printf &#x27;%-10s|%10s\n&#x27; left right
-
-read从 stdin 读取内容到变量。
-read -l line                 # 读一行read -a parts                # 按空白分割到数组read -d &#x27;,&#x27; key value        # 用逗号分隔read -z key value            # 用 NUL 分隔
-
-count统计参数个数。
-count a b c# 3count (string split &#x27;,&#x27; &#x27;a,b,c&#x27;)# 3
-
-contains检查列表是否包含某个元素，返回状态码。
-contains &#x27;b&#x27; a b cecho $status# 0
-
-argparse解析命令行选项，适合写脚本。
-argparse &#x27;h/help&#x27; &#x27;n/name=&#x27; -- $argv
-
-变量展开修饰符
-
-
-
-修饰符
-作用
-示例
-
-
-
-:r
-去掉扩展名
-$f:r
-
-
-:e
-只保留扩展名
-$f:e
-
-
-:t
-取文件名（basename）
-$f:t
-
-
-:h
-取目录（dirname）
-$f:h
-
-
-:p
-绝对路径
-$f:p
-
-
-:u
-转大写
-$f:u
-
-
-:l
-转小写
-$f:l
-
-
-:s/old/new/
-替换第一个匹配
-$f:s/foo/bar/
-
-
-:q
-转义为可安全求值的形式
-$f:q
-
-
-set f /path/to/file.tar.gzecho $f:r   # /path/to/file.tarecho $f:e   # gzecho $f:t   # file.tar.gzecho $f:h   # /path/toecho $f:p   # 绝对路径echo $f:u   # 大写echo $f:l   # 小写echo $f:s/file/other/
-
-统计当前目录下 .log 文件数量
-count **/*.log
-
-批量重命名，去掉扩展名
-for f in **/*.log    set new (string replace -r &#x27;\.log$&#x27; &#x27;&#x27; -- $f)    mv &quot;$f&quot; &quot;$new&quot;end
-
-去重并排序
-printf &#x27;%s\n&#x27; b a c a | sort | uniq
-
-保留多行输出为一个参数
-set content (cat file.txt | string collect)
-
-按 NUL 安全处理文件名
-find . -name &#x27;*.log&#x27; -print0 | string split0 | xargs -0 rm
-
-注意事项
-
-大多数 string 子命令如果不给 STRING 参数，会从标准输入读取。
--q 安静模式只返回状态码，不输出内容，适合脚本判断。
--r 使用 PCRE 风格正则，替换时可用 $1、$2 引用捕获组。
-* 和 ** 默认不匹配以 . 开头的文件&#x2F;目录。
-如果文件极多，通配符展开可能超过 ARG_MAX，此时用 find ... -print0 | xargs -0 更安全。
-string sub 与 string replace 功能相同，string sub 是旧名称，新脚本建议用 string replace。
-
-]]></content>
-      <tags>
-        <tag>linux</tag>
-        <tag>shell</tag>
       </tags>
   </entry>
 </search>
